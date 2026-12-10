@@ -9,8 +9,8 @@
     <title>MaskOn</title>
 </head>
 <body class="flex flex-col items-center justify-center gap-4 p-4">
-    <main class="relative bg-green-500 w h-100">
-        <video id="webcam" autoplay playsinline muted class="hidden"></video>
+    <main class="relative bg-green-500 w-full max-w-2xl aspect-video overflow-hidden">
+        <video id="webcam" autoplay playsinline muted></video>
         <canvas id="output" class="w-full h-full block -scale-x-100"></canvas>
     </main>
     <div id="buttons" class="flex flex-wrap gap-2">
