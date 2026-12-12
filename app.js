@@ -1,14 +1,30 @@
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/+esm";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import {
     FilesetResolver,
     PoseLandmarker,
-    DrawingUtils,
 } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/+esm"
 const video = document.getElementById("webcam");
 const canvas = document.getElementById("output");
-const ctx = canvas.getContext("2d");
-const draw = new DrawingUtils(ctx);
 
 let poseMarker = null;
+let spiderModel = null;
+
+const scene = new THREE.Scene();
+const camera3D = new THREE.PerspectiveCamera(45, 16/9, 0.01, 100)
+camera3D.position.set(0,0,2.5);
+
+const renderer = new THREE.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: true,
+});
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+scene.add(new THREE.AmbientLight(0xffffff, 1.4));
+const dirLight = new THREE.DirectionalLight(0xffffff, 2);
+dirLight.position.set(2,3,4);
+scene.add(dirLight)
 
 async function startCamera() {
     const stream = await navigator.mediaDevices.getUserMedia({
@@ -22,8 +38,13 @@ async function startCamera() {
     video.srcObject = stream;
     await video.play()
 
-    canvas.width = video.width || 1280;
-    canvas.height = video.height || 720;
+    const w = video.videoWidth || 1280;
+    const h = video.videoHeight || 720;
+    canvas.width = w;
+    canvas.height = h;
+    camera3D.aspect = w/h;
+    camera3D.updateProjectionMatrix();
+    renderer.setSize(w,h,false);
 }
 
 async function initTrack() {
@@ -44,33 +65,96 @@ async function initTrack() {
     });
 }
 
+const bones = {};
+
+async function loadSpiderman() {
+    const loader = new GLTFLoader();
+    const gltf = await loader.loadAsync("./assets/spiderman/scene.gltf");
+    spiderModel = gltf.scene;
+    scene.add(spiderModel);
+
+    const box = new THREE.Box3().setFromObject(spiderModel);
+    const size = box.getSize(new THREE.Vector3());
+    console.log("Spiderman Loaded!, Size:", size);
+
+    spiderModel.traverse((obj) => {
+        if (!obj.isBone || !obj.name) return;
+        const keys = [
+            "mixamorigHips",
+            "mixamorigSpine",
+            "mixamorigNeck",
+            "mixamorigHead",
+            "mixamorigLeftArm",
+            "mixamorigLeftForeArm",
+            "mixamorigRightArm",
+            "mixamorigRightForeArm",
+        ];
+        for (const k of keys) {
+            if (obj.name.startsWith(k) && !bones[k]) {
+                bones[k] = obj;
+            }
+        }
+    });
+    console.log("Mapped Bones:", Object.keys(bones));
+}
+
+const ls = new THREE.Vector3();
+const rs = new THREE.Vector3();
+const mid = new THREE.Vector3();
+const targetPos = new THREE.Vector3();
+const targetScale = new THREE.Vector3();
+
+function toScenePos(lm, target, zScale = -1.5) {
+    return target.set(
+        (lm.x - 0.5) * 2.4,
+        -(lm.y - 0.5) * 1.8,
+        (lm.z ?? 0) * zScale
+    );
+}
+
 function renderTracker() {
     if (video.videoWidth && (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight)) {
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
+        camera3D.aspect = canvas.width/canvas.height;
+        camera3D.updateProjectionMatrix();
+        renderer.setSize(canvas.width, canvas.height, false); 
     }
-    ctx.clearRect(0, 0, canvas.width, canvas.height)
     if (poseMarker) {
         const frames = poseMarker.detectForVideo(video, performance.now());
         const poses = frames.landmarks?.[0];
 
-        if (poses) {
-            draw.drawConnectors(poses, PoseLandmarker.POSE_CONNECTIONS, {
-                color: "#ffffff",
-                lineWidth: 2,
-            })
-            draw.drawLandmarks(poses, {
-                color: "#fff000",
-                radius: 2,
-            })
+        if (poses && spiderModel) {
+            const leftShoulder = poses[11];
+            const rightShoulder = poses[12];
+
+            if (leftShoulder && rightShoulder) {
+                toScenePos(leftShoulder, ls);
+                toScenePos(rightShoulder, rs);
+                
+                mid.addVectors(ls,rs).multiplyScalar(0.5);
+                targetPos.set(mid.x, mid.y - 0.65, mid.z);
+                spiderModel.position.lerp(targetPos, 0.25);
+
+                const shoulderDist = Math.hypot(
+                    rightShoulder.x - leftShoulder.x,
+                    rightShoulder.y - leftShoulder.y
+                );
+
+                const scale = THREE.MathUtils.clamp(shoulderDist * 3, 0.2, 0.9);
+                targetScale.set(scale, scale, scale);
+                spiderModel.scale.lerp(targetScale, 0.25);
+            }
         }
     }
+    renderer.render(scene, camera3D)
     requestAnimationFrame(renderTracker);
 }
 
 async function main() {
     try {
         await startCamera();
+        await loadSpiderman();
         await initTrack();
         requestAnimationFrame(renderTracker);
     } catch {
