@@ -66,6 +66,7 @@ async function initTrack() {
 }
 
 const bones = {};
+const restQuats = {}
 
 async function loadSpiderman() {
     const loader = new GLTFLoader();
@@ -96,6 +97,12 @@ async function loadSpiderman() {
         }
     });
     console.log("Mapped Bones:", Object.keys(bones));
+
+    for (const [k, bone] of Object.entries(bones)) {
+        if (bone) {
+            restQuats[k] = bone.quaternion.clone();
+        }    
+    }
 }
 
 const ls = new THREE.Vector3();
@@ -141,9 +148,63 @@ function renderTracker() {
                     rightShoulder.y - leftShoulder.y
                 );
 
-                const scale = THREE.MathUtils.clamp(shoulderDist * 3, 0.2, 0.9);
+                const scale = THREE.MathUtils.clamp(shoulderDist * 2.8, 0.25, 0.95);
                 targetScale.set(scale, scale, scale);
                 spiderModel.scale.lerp(targetScale, 0.25);
+
+                for (const [k,bone] of Object.entries(bones)) {
+                    if (bone && restQuats[k]) {
+                        bone.quaternion.copy(restQuats[k]);
+                    }
+                }
+
+                const shoulderRoll = THREE.MathUtils.clamp(
+                    Math.atan2(
+                        rightShoulder.y - leftShoulder.y,
+                        rightShoulder.x - leftShoulder.x
+                    ),
+                    -0.4,
+                    0.4
+                );
+
+                const nose = poses[0];
+
+            if (bones.mixamorigHead) {
+                bones.mixamorigHead.rotateZ(-shoulderRoll * 0.45);
+                if (nose) {
+                    const shoulderCenterX = (leftShoulder.x + rightShoulder.x) * 0.5;
+                    const shoulderCenterY = (leftShoulder.y + rightShoulder.y) * 0.5;
+                    const headYaw = THREE.MathUtils.clamp((nose.x - shoulderCenterX) * 2.2, -0.45, 0.45);
+                    const headPitch = THREE.MathUtils.clamp((nose.y - (shoulderCenterY - 0.16)) * 1.8, -0.35, 0.35);
+                    bones.mixamorigHead.rotateY(headYaw);
+                    bones.mixamorigHead.rotateX(headPitch);
+                }
+            }
+
+                const leftElbow = poses[13];
+                const rightElbow = poses[14];
+
+                if (leftShoulder && leftElbow && bones.mixamorigLeftArm && restQuats.mixamorigLeftArm) {
+                    const dx = leftElbow.x - leftShoulder.x;
+                    const dy = leftElbow.y - leftShoulder.y;
+                    const liftAngle = THREE.MathUtils.clamp(
+                        Math.atan2(-dy, Math.abs(dx) + 1e-5),
+                        -0.8,
+                        1.4
+                    );
+                    bones.mixamorigLeftArm.rotateZ(liftAngle);
+                }
+
+                if (rightShoulder && rightElbow && bones.mixamorigRightArm && restQuats.mixamorigRightArm) {
+                    const dx = rightElbow.x - rightShoulder.x;
+                    const dy = rightElbow.y - rightShoulder.y;
+                    const liftAngle = THREE.MathUtils.clamp(
+                        Math.atan2(-dy, Math.abs(dx) + 1e-5),
+                        -0.8,
+                        1.4
+                    );
+                    bones.mixamorigRightArm.rotateZ(-liftAngle);
+                }
             }
         }
     }
@@ -157,8 +218,8 @@ async function main() {
         await loadSpiderman();
         await initTrack();
         requestAnimationFrame(renderTracker);
-    } catch {
-        console.log("Faah")
+    } catch (error) {
+        console.log(error)
     }
 }
 
