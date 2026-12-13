@@ -7,6 +7,7 @@ const video = document.getElementById("webcam");
 const canvas = document.getElementById("output");
 const ctx = canvas.getContext("2d");
 const buttonCont = document.getElementById("buttons");
+const selected = ["-translate-y-1.5","scale-105","ring-2","ring-amber-300", "z-10"]
 
 let faceMarker = null;
 
@@ -186,20 +187,32 @@ const filters = {
     },
 }
 
+function syncButtons() {
+    const buttons = buttonCont.querySelectorAll("button");
+
+    buttons.forEach((btn) => {
+        const isSelected = btn.dataset.filterKey === activeFilter;
+        selected.forEach((cls) => btn.classList.toggle(cls, isSelected));
+    });
+}
+
 function loadButtons() {
     const buttons = buttonCont.querySelectorAll("button");
     const filterKeys = ["spiderman","ironman","drdoom","blackpanther","hulk"];
 
     buttons.forEach((btn, i) => {
         const key = filterKeys[i];
+        btn.dataset.filterKey = key;
         btn.textContent = "";
         btn.style.backgroundImage = `url("${filters[key].banner}")`;
         btn.style.backgroundSize = "cover";
         btn.style.backgroundPosition = "center";
         btn.addEventListener("click", () => {
             activeFilter = key;
+            syncButtons();
         })
     })
+    syncButtons();
 }
 
 function renderLoop() {
