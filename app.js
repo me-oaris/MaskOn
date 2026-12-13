@@ -11,6 +11,14 @@ let faceMarker = null;
 
 const spiderImg = new Image();
 spiderImg.src = "./assets/spiderman.png"
+const ironmanImg = new Image();
+ironmanImg.src = "./assets/ironman.png"
+const drdoomImg = new Image();
+drdoomImg.src = "./assets/drdoom.png"
+const blackpantherImg = new Image();
+blackpantherImg.src = "./assets/blackpanther.png"
+const hulkImg = new Image();
+hulkImg.src = "./assets/hulk.png"
 
 async function startCamera() {
     const stream = await navigator.mediaDevices.getUserMedia({
@@ -78,7 +86,7 @@ function getFace(lm, w, h) {
     
 }
 
-let activeFilter = "spiderman";
+let activeFilter = "hulk";
 
 const filters = {
     none: {
@@ -101,7 +109,75 @@ const filters = {
             ctx.drawImage(spiderImg, -mw * 0.5, -mh * 0.45, mw, mh);
             ctx.restore()
         }
-    }
+    },
+
+    ironman : {
+        label:"Ironman",
+        draw(ctx, lm, w, h, metrics) {
+            const aspect = ironmanImg.naturalHeight / ironmanImg.naturalWidth;
+            const mw = metrics.eyeDis * 2.5;
+            const mh = mw * aspect;
+
+            ctx.save();
+            ctx.translate(metrics.centerX, metrics.centerY);
+            ctx.rotate(metrics.roll);
+            ctx.scale(metrics.yawSquash, 1);
+
+            ctx.drawImage(ironmanImg, -mw * 0.5, -mh * 0.43, mw, mh);
+            ctx.restore()
+        }
+    },
+
+    drdoom : {
+        label:"DrDoom",
+        draw(ctx, lm, w, h, metrics) {
+            const aspect = drdoomImg.naturalHeight / drdoomImg.naturalWidth;
+            const mw = metrics.eyeDis * 2.5;
+            const mh = mw * aspect;
+
+            ctx.save();
+            ctx.translate(metrics.centerX, metrics.centerY);
+            ctx.rotate(metrics.roll);
+            ctx.scale(metrics.yawSquash, 1);
+
+            ctx.drawImage(drdoomImg, -mw * 0.5, -mh * 0.43, mw, mh);
+            ctx.restore()
+        }
+    },
+
+    blackpanther : {
+        label:"BlackPanther",
+        draw(ctx, lm, w, h, metrics) {
+            const aspect = blackpantherImg.naturalHeight / blackpantherImg.naturalWidth;
+            const mw = metrics.eyeDis * 2.5;
+            const mh = mw * aspect;
+
+            ctx.save();
+            ctx.translate(metrics.centerX, metrics.centerY);
+            ctx.rotate(metrics.roll);
+            ctx.scale(metrics.yawSquash, 1);
+
+            ctx.drawImage(blackpantherImg, -mw * 0.5, -mh * 0.43, mw, mh);
+            ctx.restore()
+        }
+    },
+
+    hulk : {
+        label:"Hulk",
+        draw(ctx, lm, w, h, metrics) {
+            const aspect = hulkImg.naturalHeight / hulkImg.naturalWidth;
+            const mw = metrics.eyeDis * 2.5;
+            const mh = mw * aspect;
+
+            ctx.save();
+            ctx.translate(metrics.centerX, metrics.centerY);
+            ctx.rotate(metrics.roll);
+            ctx.scale(metrics.yawSquash, 1);
+
+            ctx.drawImage(hulkImg, -mw * 0.5, -mh * 0.43, mw, mh);
+            ctx.restore()
+        }
+    },
 }
 
 function renderLoop() {
