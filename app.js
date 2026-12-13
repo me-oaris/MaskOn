@@ -6,19 +6,20 @@ import {
 const video = document.getElementById("webcam");
 const canvas = document.getElementById("output");
 const ctx = canvas.getContext("2d");
+const buttonCont = document.getElementById("buttons");
 
 let faceMarker = null;
 
 const spiderImg = new Image();
-spiderImg.src = "./assets/spiderman.png"
+spiderImg.src = "./assets/filters/spiderman.png"
 const ironmanImg = new Image();
-ironmanImg.src = "./assets/ironman.png"
+ironmanImg.src = "./assets/filters/ironman.png"
 const drdoomImg = new Image();
-drdoomImg.src = "./assets/drdoom.png"
+drdoomImg.src = "./assets/filters/drdoom.png"
 const blackpantherImg = new Image();
-blackpantherImg.src = "./assets/blackpanther.png"
+blackpantherImg.src = "./assets/filters/blackpanther.png"
 const hulkImg = new Image();
-hulkImg.src = "./assets/hulk.png"
+hulkImg.src = "./assets/filters/hulk.png"
 
 async function startCamera() {
     const stream = await navigator.mediaDevices.getUserMedia({
@@ -86,7 +87,7 @@ function getFace(lm, w, h) {
     
 }
 
-let activeFilter = "hulk";
+let activeFilter = "none";
 
 const filters = {
     none: {
@@ -180,6 +181,19 @@ const filters = {
     },
 }
 
+function loadButtons() {
+    const buttons = buttonCont.querySelectorAll("button");
+    const filterKeys = ["spiderman","ironman","drdoom","blackpanther","hulk"];
+
+    buttons.forEach((btn, i) => {
+        const key = filterKeys[i];
+        btn.textContent = filters[key].label;
+        btn.addEventListener("click", () => {
+            activeFilter = key;
+        })
+    })
+}
+
 function renderLoop() {
     if (
         video.videoWidth && (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight)
@@ -204,6 +218,7 @@ function renderLoop() {
 }
 
 async function main() {
+        loadButtons()
         await startCamera();
         await initTracker();
         console.log("Camera Ready!");
