@@ -97,6 +97,7 @@ const filters = {
 
     spiderman: {
         label:"Spiderman",
+        banner: "./assets/banners/spiderman.png",
         draw(ctx, lm, w, h, metrics) {
             const aspect = spiderImg.naturalHeight / spiderImg.naturalWidth;
             const mw = metrics.eyeDis * 2.5;
@@ -114,6 +115,7 @@ const filters = {
 
     ironman : {
         label:"Ironman",
+        banner: "./assets/banners/ironman.png",
         draw(ctx, lm, w, h, metrics) {
             const aspect = ironmanImg.naturalHeight / ironmanImg.naturalWidth;
             const mw = metrics.eyeDis * 2.5;
@@ -131,6 +133,7 @@ const filters = {
 
     drdoom : {
         label:"DrDoom",
+        banner: "./assets/banners/drdoom.png",
         draw(ctx, lm, w, h, metrics) {
             const aspect = drdoomImg.naturalHeight / drdoomImg.naturalWidth;
             const mw = metrics.eyeDis * 2.5;
@@ -148,6 +151,7 @@ const filters = {
 
     blackpanther : {
         label:"BlackPanther",
+        banner: "./assets/banners/blackpanther.png",
         draw(ctx, lm, w, h, metrics) {
             const aspect = blackpantherImg.naturalHeight / blackpantherImg.naturalWidth;
             const mw = metrics.eyeDis * 2.5;
@@ -165,6 +169,7 @@ const filters = {
 
     hulk : {
         label:"Hulk",
+        banner: "./assets/banners/hulk.png",
         draw(ctx, lm, w, h, metrics) {
             const aspect = hulkImg.naturalHeight / hulkImg.naturalWidth;
             const mw = metrics.eyeDis * 2.5;
@@ -187,7 +192,10 @@ function loadButtons() {
 
     buttons.forEach((btn, i) => {
         const key = filterKeys[i];
-        btn.textContent = filters[key].label;
+        btn.textContent = "";
+        btn.style.backgroundImage = `url("${filters[key].banner}")`;
+        btn.style.backgroundSize = "cover";
+        btn.style.backgroundPosition = "center";
         btn.addEventListener("click", () => {
             activeFilter = key;
         })
