@@ -4,19 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <title>MaskOn</title>
+    <title>MaskOn!</title>
 </head>
-<body class="flex flex-col items-center justify-center gap-4 p-4">
-    <main class="relative w-full max-w-2xl aspect-video overflow-hidden bg-black">
+<body class="bg-slate-950 flex flex-col items-center justify-center gap-4 p-4">
+    <header class="text-center">
+        <h1 class="text-5xl font-extrabold text-white">MaskOn!</h1>
+        <p class="text-2xl text-slate-400">Pick a hero!</p>
+    </header>
+    <main class="relative w-full max-w-5xl aspect-video overflow-hidden bg-black border border-slate-800 shadow-2xl shrink-0 max-h-[68vh]">
         <video id="webcam" class="absolute inset-0 w-full h-full object-cover -scale-x-100" autoplay playsinline muted></video>
         <canvas id="output" class="relative z-10 w-full h-full block -scale-x-100"></canvas>
     </main>
-    <div id="buttons" class="flex flex-wrap gap-2">
-        <button type="button" class="px-12 py-25 rounded bg-slate-600 font-semibold transition-tranform duration-200 hover:-translate-y-1.5 hover:scale-105 cursor-pointer">Name 1</button>
-        <button type="button" class="px-12 py-25 rounded bg-slate-600 font-semibold transition-tranform duration-200 hover:-translate-y-1.5 hover:scale-105 cursor-pointer">Name 2</button>
-        <button type="button" class="px-12 py-25 rounded bg-slate-600 font-semibold transition-tranform duration-200 hover:-translate-y-1.5 hover:scale-105 cursor-pointer">Name 3</button>
-        <button type="button" class="px-12 py-25 rounded bg-slate-600 font-semibold transition-tranform duration-200 hover:-translate-y-1.5 hover:scale-105 cursor-pointer">Name 4</button>
-        <button type="button" class="px-12 py-25 rounded bg-slate-600 font-semibold transition-tranform duration-200 hover:-translate-y-1.5 hover:scale-105 cursor-pointer">Name 5</button>
+    <div id="buttons" class="w-full max-w-5xl grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4 shrink-0 items-end">
+        <button type="button" class="aspect-[9/16] w-full rounded bg-slate-600 font-semibold transition-transform duration-200 hover:-translate-y-1.5 hover:scale-105 cursor-pointer bg-no-repeat">Name 1</button>
+        <button type="button" class="aspect-[9/16] w-full rounded bg-slate-600 font-semibold transition-transform duration-200 hover:-translate-y-1.5 hover:scale-105 cursor-pointer bg-no-repeat">Name 2</button>
+        <button type="button" class="aspect-[9/16] w-full rounded bg-slate-600 font-semibold transition-transform duration-200 hover:-translate-y-1.5 hover:scale-105 cursor-pointer bg-no-repeat">Name 3</button>
+        <button type="button" class="aspect-[9/16] w-full rounded bg-slate-600 font-semibold transition-transform duration-200 hover:-translate-y-1.5 hover:scale-105 cursor-pointer bg-no-repeat">Name 4</button>
+        <button type="button" class="aspect-[9/16] w-full rounded bg-slate-600 font-semibold transition-transform duration-200 hover:-translate-y-1.5 hover:scale-105 cursor-pointer bg-no-repeat">Name 5</button>
     </div>
     <script type="importmap">
         {"imports" : {

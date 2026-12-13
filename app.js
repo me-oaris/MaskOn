@@ -205,7 +205,7 @@ function loadButtons() {
         btn.dataset.filterKey = key;
         btn.textContent = "";
         btn.style.backgroundImage = `url("${filters[key].banner}")`;
-        btn.style.backgroundSize = "cover";
+        btn.style.backgroundSize = "100% 100%";
         btn.style.backgroundPosition = "center";
         btn.addEventListener("click", () => {
             activeFilter = key;
